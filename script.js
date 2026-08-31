@@ -23,6 +23,18 @@ menuButton.addEventListener('click', () => {
 
 navigation.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && navigation.classList.contains('open')) {
+    closeMenu();
+    menuButton.focus();
+  }
+});
+
+document.addEventListener('click', (event) => {
+  if (!navigation.classList.contains('open')) return;
+  if (!navigation.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
+});
+
 window.addEventListener('scroll', () => {
   header.classList.toggle('scrolled', window.scrollY > 16);
 }, { passive: true });
@@ -31,14 +43,10 @@ window.addEventListener('resize', () => {
   if (window.innerWidth > 820) closeMenu();
 });
 
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const name = document.getElementById('name').value.trim();
-  const phone = document.getElementById('phone').value.trim();
-  const email = document.getElementById('email').value.trim();
-  const service = document.getElementById('service').value;
-  const message = document.getElementById('message').value.trim();
-  const subject = encodeURIComponent(`Νέο αίτημα ιστοσελίδας από ${name}`);
-  const body = encodeURIComponent(`Ονοματεπώνυμο: ${name}\nΤηλέφωνο: ${phone || 'Δεν συμπληρώθηκε'}\nEmail: ${email}\nΥπηρεσία: ${service}\n\nΠεριγραφή:\n${message}`);
-  window.location.href = `mailto:hello@isipisi.com?subject=${subject}&body=${body}`;
+form.addEventListener('submit', () => {
+  const submitButton = form.querySelector('button[type="submit"]');
+  const note = document.getElementById('formNote');
+  submitButton.disabled = true;
+  submitButton.textContent = 'ΑΠΟΣΤΟΛΗ...';
+  note.textContent = 'Το αίτημά σας αποστέλλεται...';
 });
